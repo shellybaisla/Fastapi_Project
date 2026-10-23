@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 from app.core.security import is_authenticated
 from app.models.user import UserModel
 
-task_routes = APIRouter(prefix="/tasks")
 # task_routes = APIRouter(prefix="/tasks", tags=["Tasks"])
 # task_routes = APIRouter(prefix="/task", dependencies=[Depends(is_authenticated)])
+
+task_routes = APIRouter(prefix="/tasks")
+
 
 
 @task_routes.post("",response_model=TaskResponseSchema,status_code=status.HTTP_201_CREATED)

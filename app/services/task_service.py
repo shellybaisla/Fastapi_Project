@@ -31,37 +31,39 @@ def get_one_task(task_id: int, db: Session, user: UserModel):
         raise HTTPException(404, detail="Task not found")
     return task
 
-# def get_one_task(task_id: int,db:Session):
-#     one_task = db.query(TaskModel).get(task_id)
+
+# def update_task(body:TaskSchema,task_id:int,db:Session,user:UserModel):
+#     one_task:TaskModel = db.query(TaskModel).get(task_id)
 #     if not one_task:
 #         raise HTTPException(404,detail="Task ID is Incorrect")
-    
-#     # return {"status": "Task Fetched Successfully","data":one_task}
-#     return one_task
 
-def update_task(body:TaskSchema,task_id:int,db:Session,user:UserModel):
-    one_task:TaskModel = db.query(TaskModel).get(task_id)
-    if not one_task:
-        raise HTTPException(404,detail="Task ID is Incorrect")
+#     if one_task.user_id != user.id:
+#         raise HTTPException(404,detail="You are not allowed to update this task")
 
-    if one_task.user_id != user.id:
-        raise HTTPException(404,detail="You are not allowed to update this task")
+#     body = body.model_dump()
+#     for field,value in body.items():
+#         setattr(one_task,field,value)
 
+#     db.add(one_task)
+#     db.commit()
+#     db.refresh(one_task)
 
-    body = body.model_dump()
-    for field,value in body.items():
-        setattr(one_task,field,value)
+#     return one_task 
 
-    # one_task.title = body.title
-    # one_task.description = body.description
-    # one_task.is_completed = body.is_completed
+def update_task(body: TaskSchema, task_id: int, db: Session, user: UserModel):
+    task = db.query(TaskModel).filter(
+        TaskModel.id == task_id,
+        TaskModel.user_id == user.id,
+    ).first()
+    if not task:
+        raise HTTPException(404, detail="Task not found")
 
-    db.add(one_task)
+    for field, value in body.model_dump().items():
+        setattr(task, field, value)
+
     db.commit()
-    db.refresh(one_task)
-
-    # return {"status":"Task Updated Successfully","data":one_task}
-    return one_task
+    db.refresh(task)
+    return task
 
 def delete_task(task_id:int,db:Session,user:TaskModel):
     one_task = db.query(TaskModel).get(task_id)
