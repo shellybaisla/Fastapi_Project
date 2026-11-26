@@ -10,4 +10,4 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-#Basesetting ek special pydantic class hai jo hume environment variables ko  extract karne me help krti hai.
+

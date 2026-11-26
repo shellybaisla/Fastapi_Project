@@ -3,78 +3,52 @@ from sqlalchemy.orm import Session
 from app.models.task import TaskModel
 from fastapi import HTTPException
 from app.models.user import UserModel
+from app.repositories import task_repository
 
 
 def create_tasks(body:TaskSchema,db:Session,user:UserModel):
     data = body.model_dump() 
-    new_task = TaskModel(title = data["title"],
-                        description = data["description"],
-                        is_completed = data["is_completed"],
-                        user_id = user.id
-                        )
 
-    db.add(new_task)
-    db.commit()
-    db.refresh(new_task)
-    return new_task
+    return task_repository.create_task(
+        db,data,user.id
+    )
 
 def get_tasks(db:Session,user:UserModel):
-    tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
-    return tasks
+    return task_repository.get_task(db,user.id)
 
 def get_one_task(task_id: int, db: Session, user: UserModel):
-    task = db.query(TaskModel).filter(
-        TaskModel.id == task_id,
-        TaskModel.user_id == user.id,
-    ).first()
+    task = task_repository.get_one_task(
+        db,task_id,user.id
+    )
     if not task:
         raise HTTPException(404, detail="Task not found")
     return task
 
-
-# def update_task(body:TaskSchema,task_id:int,db:Session,user:UserModel):
-#     one_task:TaskModel = db.query(TaskModel).get(task_id)
-#     if not one_task:
-#         raise HTTPException(404,detail="Task ID is Incorrect")
-
-#     if one_task.user_id != user.id:
-#         raise HTTPException(404,detail="You are not allowed to update this task")
-
-#     body = body.model_dump()
-#     for field,value in body.items():
-#         setattr(one_task,field,value)
-
-#     db.add(one_task)
-#     db.commit()
-#     db.refresh(one_task)
-
-#     return one_task 
 
 def update_task(body: TaskSchema, task_id: int, db: Session, user: UserModel):
-    task = db.query(TaskModel).filter(
-        TaskModel.id == task_id,
-        TaskModel.user_id == user.id,
-    ).first()
+    task = task_repository.get_one_task(
+        db,task_id,user.id
+    )
     if not task:
         raise HTTPException(404, detail="Task not found")
 
-    for field, value in body.model_dump().items():
-        setattr(task, field, value)
+    data = body.model_dump()
 
-    db.commit()
-    db.refresh(task)
-    return task
+    return task_repository.update_task(
+        db,task,data
+    )
 
 def delete_task(task_id:int,db:Session,user:TaskModel):
-    one_task = db.query(TaskModel).get(task_id)
-    if not one_task:
+    task  = task_repository.get_one_task(
+        db,task_id,user.id
+    )
+    if not task:
         raise HTTPException(404,detail="Task ID is Incorrect")
 
-    if one_task.user_id != user.id:
+    if task.user_id != user.id:
             raise HTTPException(404,detail="You are not allowed to delete this task")
 
-    db.delete(one_task)
-    db.commit()
 
+    task_repository.delete_task(db,task)
     return None
 

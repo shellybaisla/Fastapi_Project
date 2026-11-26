@@ -1,0 +1,40 @@
+from sqlalchemy.orm import Session
+from app.models.task import TaskModel
+
+def create_task(db:Session,data:dict,user_id:int):
+    new_task = TaskModel(
+        title=data["title"],
+        description = data["description"],
+        is_completed = data["is_completed"],
+        user_id = user_id
+    )
+
+    db.add(new_task)
+    db.commit()
+    db.refresh()
+
+    return new_task
+
+def get_task(db:Session,user_id:int):
+    return db.query(TaskModel).filter(
+        TaskModel.user_id == user_id 
+    ).all()
+
+def get_one_task(db: Session, task_id: int, user_id: int):
+    return db.query(TaskModel).filter(
+        TaskModel.id == task_id,
+        TaskModel.user_id == user_id
+    ).first()
+
+def update_task(db: Session, task: TaskModel, data: dict):
+    for field, value in data.items():
+        setattr(task, field, value)
+
+    db.commit()
+    db.refresh(task)
+
+    return task
+
+def delete_task(db: Session, task: TaskModel):
+    db.delete(task)
+    db.commit()
