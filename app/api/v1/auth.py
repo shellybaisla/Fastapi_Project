@@ -15,6 +15,8 @@ def register(request:Request,body: UserSchema, db: Session = Depends(get_db)):
     return user_controller.register(body, db)
 
 
+# Rate-limited to slow down brute-force password guessing.
+# slowapi needs the `request` argument to identify the client.
 @auth_routes.post("/login", status_code=status.HTTP_200_OK)
 @limiter.limit("3/minute")
 def login(request:Request,body: LoginSchema, db: Session = Depends(get_db)):

@@ -12,15 +12,18 @@ from slowapi.errors import RateLimitExceeded
 from app.core.rate_limit import limiter
 
 app = FastAPI(title="This is my Tesk Management Application")
-app.state.limiter = limiter
 
+# slowapi looks up the limiter on app.state, and returns 429 responses when a limit is exceeded
+app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Creates any missing tables on startup; models must be imported above so they're registered on Base
 Base.metadata.create_all(engine)
 
 
 
 app.include_router(auth_routes)
-app.include_router(user_routes) #its all connect with our task route
+app.include_router(user_routes)
 app.include_router(task_routes)
 
 

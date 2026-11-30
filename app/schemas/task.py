@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+# Request body for both creating and updating a task
 class TaskSchema(BaseModel):
     title : str
     description : str

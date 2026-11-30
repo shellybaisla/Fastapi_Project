@@ -13,6 +13,7 @@ from app.models.user import UserModel
 
 task_routes = APIRouter(prefix="/tasks")
 
+# Every route takes the user from is_authenticated, so all task operations are scoped to that user
 
 
 @task_routes.post("",response_model=TaskResponseSchema,status_code=status.HTTP_201_CREATED)

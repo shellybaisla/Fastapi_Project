@@ -6,6 +6,7 @@ class UserSchema(BaseModel):
     password : str
     email : str
 
+# Public user data; leaves out the password hash so it's never returned
 class UserResponseSchema(BaseModel):
     name : str
     username : str

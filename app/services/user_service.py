@@ -14,6 +14,7 @@ from app.core.database import get_db
 import jwt
 from jwt.exceptions import InvalidTokenError
 
+# Uses pwdlib's recommended algorithm (Argon2), which also salts each hash
 password_hash = PasswordHash.recommended()
 
 def get_password_hash(password):
@@ -27,9 +28,11 @@ def register(body:UserSchema,db:Session):
     existing  = user_repository.get_user_by_username_or_email(
         db,body.username,body.email
     )
+    # Usernames and emails must be unique; the database has no unique constraint, so it's checked here
     if existing:
         raise HTTPException(400, detail="Username or email already exists")
 
+    # The plain-text password is never stored, only its hash
     data = body.model_dump(exclude={"password"})
 
     data["hash_password"] = get_password_hash(body.password)
@@ -47,14 +50,14 @@ def login_user(body:LoginSchema,db:Session):
     if not verify_password(body.password,user.hash_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid  password")
 
+    # Token holds only the user ID and an expiry; it's valid for 30 minutes
     exp_time = datetime.now(timezone.utc) + timedelta(minutes=30)
     token = jwt.encode({"id": user.id,"exp":exp_time.timestamp()},settings.SECRET_KEY,settings.ALGORITHM)
 
     return {"token":token}
 
 
-## Token Send - 
-##authenication
+# Alternative auth dependency. Routes don't use it; they use app.core.security.is_authenticated.
 api_key_header = APIKeyHeader(name="Authorization", auto_error=False)
 
 def is_authenticated(

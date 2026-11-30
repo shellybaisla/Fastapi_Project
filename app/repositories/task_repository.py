@@ -21,12 +21,14 @@ def get_task(db:Session,user_id:int):
     ).all()
 
 def get_one_task(db: Session, task_id: int, user_id: int):
+    # Filtering by user_id stops users from reaching other users' tasks
     return db.query(TaskModel).filter(
         TaskModel.id == task_id,
         TaskModel.user_id == user_id
     ).first()
 
 def update_task(db: Session, task: TaskModel, data: dict):
+    # Sets attributes generically so new schema fields don't need code changes here
     for field, value in data.items():
         setattr(task, field, value)
 

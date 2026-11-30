@@ -9,5 +9,6 @@ class TaskModel(Base):
     description = Column(String)
     is_completed = Column(Boolean,default=False)
 
+    # Owner of the task; deleting a user also deletes their tasks
     user_id = Column(Integer,ForeignKey("user_table.id",ondelete="CASCADE"))
     
