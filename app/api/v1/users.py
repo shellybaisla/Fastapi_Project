@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from app.schemas.user import UserResponseSchema
-from app.core.security import is_authenticated
+from app.api.deps import get_db, is_authenticated
+# from app.core.security import is_authenticated
 
 user_routes = APIRouter(prefix="/users", tags=["users"])
 

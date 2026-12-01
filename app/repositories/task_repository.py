@@ -11,7 +11,7 @@ def create_task(db:Session,data:dict,user_id:int):
 
     db.add(new_task)
     db.commit()
-    db.refresh()
+    db.refresh(new_task)
 
     return new_task
 
